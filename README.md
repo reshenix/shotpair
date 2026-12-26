@@ -4,6 +4,10 @@ Before and after screenshots of your site on every pull request.
 
 ShotPair builds the old version and the new one, opens both in Chrome at desktop and phone width, and shows only the parts that changed. It also lists crashes, failed requests and missing pages that the change adds. It needs no preview deployment, no baseline images and no test code.
 
+<img src="docs/example.png" width="560" alt="Two phone screenshots side by side. Before: product cards stacked. After: the cards are squeezed into one row.">
+
+This change looked fine on a desktop. ShotPair showed that it broke the shop on phones.
+
 ## On GitHub
 
 ```yaml

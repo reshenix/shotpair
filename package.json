@@ -6,6 +6,6 @@
   "bin": { "shotpair": "src/cli.mjs" },
   "files": ["src", "action.yml"],
   "engines": { "node": ">=22" },
-  "scripts": { "test": "node --test test/" },
+  "scripts": { "test": "node --test \"test/*.test.mjs\"" },
   "license": "MIT"
 }

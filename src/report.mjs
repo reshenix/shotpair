@@ -13,7 +13,7 @@ export function summarize(pages) {
 export function markdown(pages, link, meta) {
   const s = summarize(pages), out = ['<!-- shotpair -->', `### ${s.broken.length ? '⚠️ ' : ''}${s.headline}`, ''];
   if (s.broken.length) { out.push('**New problems** (not present before this change)', ''); for (const p of s.broken) for (const e of p.problems.slice(0, 5)) out.push(`- ${mdText(p.path)}: ${mdText(e)}`); out.push(''); }
-  const shown = [...s.changed, ...s.added].flatMap(p => p.views.filter(v => v.image).map(v => ({ p, v })));
+  const shown = [...s.changed, ...s.added].sort((a, b) => !!b.problems.length - !!a.problems.length).flatMap(p => p.views.filter(v => v.image).map(v => ({ p, v })));
   shown.forEach(({ p, v }, i) => { const title = `${mdText(p.path)} ${p.state === 'added' ? 'new page, ' : ''}${v.name}`; const img = `<img alt="Before and after, ${esc(p.path)}, ${v.name}" src="${esc(link(v.image))}">`;
     out.push(i < 4 ? `**${title}**${v.cropped ? ' (first part)' : ''}\n\n${img}\n` : `<details><summary>${title}</summary>\n\n${img}\n</details>\n`); });
   if (s.removed.length) out.push(`**No longer reachable:** ${s.removed.map(p => mdText(p.path)).join(', ')}`, '');

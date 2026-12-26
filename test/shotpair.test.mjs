@@ -21,6 +21,7 @@ test('removed and added pages are named as such', () => { assert.equal(at('/whol
 test('report files exist and page text cannot inject markup', () => {
   for (const p of r.pages) for (const v of p.views) if (v.image) assert.ok(existsSync(join(dir, 'out', v.image)));
   assert.match(readFileSync(join(dir, 'out', 'index.html'), 'utf8'), /pages changed/);
+  const md0 = markdown(r.pages, x => x, r.meta); assert.ok(md0.indexOf('05-team-desktop.png') < md0.indexOf('01-home-desktop.png'), 'broken pages come first');
   const evil = [{ path: '/<img src=x>`|@all', state: 'same', views: [], problems: ['</code><script>x</script> @team'] }], md = markdown(evil, x => x, r.meta);
   assert.ok(!/<script>|<img src=x>|@all|@team/.test(md)); assert.equal(summarize(r.pages).broken.length, 3);
 });
