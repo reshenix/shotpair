@@ -1,0 +1,11 @@
+{
+  "name": "shotpair",
+  "version": "0.1.0",
+  "description": "Before and after screenshots for every pull request. Builds both versions itself, no preview deployment needed.",
+  "type": "module",
+  "bin": { "shotpair": "src/cli.mjs" },
+  "files": ["src", "action.yml"],
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test test/" },
+  "license": "MIT"
+}

@@ -1,0 +1,53 @@
+name: ShotPair
+description: Before and after screenshots of your site on every pull request. No preview deployment needed.
+branding: { icon: columns, color: orange }
+inputs:
+  paths: { description: "Pages to check, one per line. Default: follow links from /", default: "" }
+  max-pages: { description: Page limit when following links, default: "10" }
+  viewports: { description: "desktop, mobile", default: "desktop,mobile" }
+  root: { description: Project folder inside the repository, default: "" }
+  install: { description: Install command, default: "" }
+  build: { description: Build command, default: "" }
+  start: { description: "Start command. {port} is replaced with a free port", default: "" }
+  dist: { description: Built folder to serve, default: "" }
+  fail-on-problems: { description: Fail the check when the change adds errors, default: "false" }
+  token: { description: Token used only for the comment, default: "${{ github.token }}" }
+runs:
+  using: composite
+  steps:
+    - id: shots
+      shell: bash
+      env:
+        IN_PATHS: ${{ inputs.paths }}
+        IN_MAX: ${{ inputs.max-pages }}
+        IN_VIEWPORTS: ${{ inputs.viewports }}
+        IN_ROOT: ${{ inputs.root }}
+        IN_INSTALL: ${{ inputs.install }}
+        IN_BUILD: ${{ inputs.build }}
+        IN_START: ${{ inputs.start }}
+        IN_DIST: ${{ inputs.dist }}
+        IN_FAIL: ${{ inputs.fail-on-problems }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: |
+        args=(--before 'HEAD^1' --after HEAD --max-pages "$IN_MAX" --viewports "$IN_VIEWPORTS" --out "$RUNNER_TEMP/shotpair-report")
+        [ -n "$IN_PATHS" ] && args+=(--paths "$IN_PATHS")
+        [ -n "$IN_ROOT" ] && args+=(--root "$IN_ROOT")
+        [ -n "$IN_INSTALL" ] && args+=(--install "$IN_INSTALL")
+        [ -n "$IN_BUILD" ] && args+=(--build "$IN_BUILD")
+        [ -n "$IN_START" ] && args+=(--start "$IN_START")
+        [ -n "$IN_DIST" ] && args+=(--dist "$IN_DIST")
+        [ "$IN_FAIL" = "true" ] && args+=(--fail-on-problems)
+        code=0; node "$ACTION_DIR/src/cli.mjs" "${args[@]}" || code=$?
+        [ "$code" -gt 1 ] && exit "$code"
+        echo "problems=$code" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v7
+      with: { name: shotpair-report, path: "${{ runner.temp }}/shotpair-report" }
+    - shell: bash
+      env:
+        SHOTPAIR_TOKEN: ${{ inputs.token }}
+        SHOTPAIR_PR: ${{ github.event.pull_request.number }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: node "$ACTION_DIR/src/publish.mjs" "$RUNNER_TEMP/shotpair-report"
+    - if: steps.shots.outputs.problems == '1'
+      shell: bash
+      run: echo "::error::This change adds new problems. See the ShotPair comment." && exit 1
